@@ -27,7 +27,7 @@ from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 WEATHER_SEARCH_URL = "https://api.weather.com/v3/location/search"
-WEATHER_API_KEY = "e1f10a1e78da46f5b10a1e78da96f525"
+WEATHER_API_KEY = "71f92ea9dd2f4790b92ea9dd2f779061"
 IMGUR_UPLOAD_URL = "https://api.imgur.com/3/image"
 
 
@@ -71,6 +71,7 @@ def screenshot_forecast(url, out_path, headless=True, window_size="1000,600", wa
     with sync_playwright() as p:
         browser = p.firefox.launch(headless=headless)
         context = browser.new_context(viewport={"width": w, "height": h}, color_scheme=color_scheme)
+        context.add_cookies([{"name": "wu_prefer_legacy", "value": "true", "domain": ".wunderground.com", "path": "/"}])
         page = context.new_page()
 
         try:
@@ -120,7 +121,7 @@ def screenshot_forecast(url, out_path, headless=True, window_size="1000,600", wa
                     }
                     """
                 )
-                page.wait_for_timeout(100)
+                page.wait_for_timeout(200)
 
             el = page.locator(".forecast-chart")
             el.wait_for(state="visible", timeout=15000)
